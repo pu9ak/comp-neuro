@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMEB W4020 Study Guides</title>
+<style>
+  :root { color-scheme: light dark; --fg:#1d1d1f; --muted:#6b6b70; --bg:#fbfbf9; --card:#fff; --line:#e3e3df; --accent:#2c5f8a; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#ececec; --muted:#a0a0a6; --bg:#17181a; --card:#1f2124; --line:#33363a; --accent:#7fb0dc; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:48px 20px 64px; }
+  h1 { font-size:1.7rem; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 32px; }
+  a.card { display:block; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:12px; }
+  a.card:hover { border-color:var(--accent); }
+  .n { color:var(--accent); font-weight:600; font-size:.85rem; letter-spacing:.04em; text-transform:uppercase; }
+  .t { font-weight:600; font-size:1.08rem; margin:2px 0; }
+  .m { color:var(--muted); font-size:.92rem; }
+  h2 { font-size:1.05rem; margin:36px 0 8px; }
+  ul { padding-left:20px; } li { margin-bottom:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>BMEB W4020 study guides</h1>
+  <p class="sub">Each guide has a Start tab, Pass 1 cards (read and understand), Pass 2 recall prompts, and the verification code with its output.</p>
+
+  <a class="card" href="guide-1.html"><div class="n">Guide 1 · Lectures 2–5 · Book ch. 2–5</div><div class="t">Hodgkin-Huxley, memristors, I/O equivalence, PRC/PIF, synapses</div><div class="m">45 symbolic + 22 simulation + 17 (Lecture 5) checks</div></a>
+  <a class="card" href="guide-2.html"><div class="n">Guide 2 · Lectures 6–7 · Book ch. 6–8</div><div class="t">Time encoding and decoding, geometry, feedback</div><div class="m">25 checks</div></a>
+  <a class="card" href="guide-3.html"><div class="n">Guide 3 · Lectures 8–9 · Book ch. 9–10</div><div class="t">Audio and video TEMs</div><div class="m">12 checks</div></a>
+  <a class="card" href="guide-4.html"><div class="n">Guide 4 · Lectures 10–11 · Book ch. 11</div><div class="t">Channel identification machines</div><div class="m">12 checks</div></a>
+
+  <h2>Office-hours items</h2>
+  <ul>
+    <li><b>Guide 1:</b> the Hodgkin-Huxley phase-shift lemma (L4 slide 49), asserted without proof.</li>
+    <li><b>Guide 2:</b> why spike density above Nyquist guarantees a stable representation; average vs largest gap.</li>
+    <li><b>Guide 3:</b> whether every filter, or only the bank, must cover [−Ω, Ω] (book Theorem 14).</li>
+    <li><b>Guide 4:</b> what "linearly independent stimuli" must mean per harmonic for the trigonometric CIM (book Lemma 27, MISO theorem).</li>
+  </ul>
+  <p class="m">Not yet covered: Lecture 1. Homework and past exams are planned as a separate pass. How the guides are built: <a href="https://github.com/pu9ak/w4020-study-guides/blob/main/RULEBOOK.md">RULEBOOK.md</a>.</p>
+</main>
+</body>
+</html>
