@@ -1,6 +1,6 @@
 # BMEB W4020 study guides
 
-Live site: https://pu9ak.github.io/w4020-study-guides/
+Live site: https://pu9ak.github.io/comp-neuro/
 
 | File | Covers |
 |---|---|
