@@ -19,3 +19,7 @@ Each guide is one self-contained HTML file (styles, scripts and figures inline),
 - **Bigger change:** clone, edit locally, push.
 
 GitHub Pages republishes about a minute after each push to `main`.
+
+## Standalone additions (guide 1)
+
+The Lecture 2 tab of `guide-1.html` was extended so it can be read without the slides: a "where this fits" opener, a figure and a "Words you need" box on every card, and a Glossary tab. The figures are simulated from the models (book chapter 2 constants), not copied from the slides. `build/` holds the scripts that made them: `figs_l2.py` (plots), `diagrams_l2.py` (hand-drawn diagrams), `content_l2.py` (text), `build_g1.py` (inserts everything into the guide). `build_g1.py` starts from the pre-addition guide, which is `guide-1.html` at commit 0ebf1be; paths inside the scripts point at the original build workspace and need adjusting to re-run.
