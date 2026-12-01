@@ -1,11 +1,11 @@
-"""Insert the standalone additions into guide-1.html. Re-runnable: always starts from the base copy."""
-import json, re, subprocess, sys, html as H
+"""Insert the standalone additions (Lectures 2-5) into guide-1.html. Re-runnable: always starts from the base copy."""
+import json, re, subprocess, sys, importlib
 sys.path.insert(0, "/home/claude/tools")
-from content_l2 import OPENER, CARDS, OPENER_TERMS, START_NOTE
 
 BASE = "/home/claude/work/guide-1.base.html"
 OUT = "/home/claude/site/guide-1.html"
 FIGS = "/home/claude/work/figs"
+LECTURES = [2, 3, 4, 5]
 s = open(BASE).read()
 
 # ---- math rendering ----
@@ -26,7 +26,6 @@ def load_svg(name):
     for i in sorted(ids, key=len, reverse=True):
         svg = re.sub(rf'(\sid=")({re.escape(i)})(")', rf'\1{name}-\2\3', svg)
         svg = svg.replace(f"url(#{i})", f"url(#{name}-{i})").replace(f'href="#{i}"', f'href="#{name}-{i}"')
-    # matplotlib's global '*' rule would leak into the page; scope it to this svg
     svg = svg.replace("*{stroke-linejoin: round; stroke-linecap: butt}", f"#{name}-root *{{stroke-linejoin: round; stroke-linecap: butt}}")
     svg = svg.replace("<svg ", f'<svg id="{name}-root" ', 1)
     return svg
@@ -38,6 +37,9 @@ def figure(name, caption):
 def words_box(entries):
     items = "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in entries)
     return f'<div class="words"><h4>Words you need</h4><dl>{items}</dl></div>'
+
+def expand_figs(html):
+    return re.sub(r"\{FIG:([^|]+)\|([^}]+)\}", lambda m: figure(m.group(1), collect(m.group(2))), html)
 
 # ---- CSS ----
 css_add = """
@@ -62,44 +64,44 @@ anchor = "@media print{"
 assert s.count(anchor) == 1
 s = s.replace(anchor, css_add + anchor)
 
-# ---- opener ----
-l2_head = '<section class="view" id="pass1-l2"><h1>Pass 1 · Lecture 2</h1>'
-assert s.count(l2_head) == 1
-op = re.sub(r"\{FIG:([^|]+)\|([^}]+)\}", lambda m: figure(m.group(1), collect(m.group(2))), OPENER)
-s = s.replace(l2_head, l2_head + collect(op))
-
-# ---- cards ----
-for cid, c in CARDS.items():
-    i = s.index(f'<article class="card" id="{cid}">')
-    j = s.index("</article>", i)
-    card = s[i:j]
-    lead = "<strong>Idea in plain words.</strong>" if "<strong>Idea in plain words.</strong>" in card else "<strong>Question it answers.</strong>"
-    idea_end = card.index("</p>", card.index(lead)) + 4
-    figs = "".join(figure(n, collect(cap)) for n, cap in c["figs"])
-    w = words_box([(collect(t), collect(d)) for t, d in c["words"]])
-    if "<p><strong>Needs first.</strong>" in card:
-        needs = card.index("<p><strong>Needs first.</strong>")
-        assert idea_end <= needs
-        card = card[:idea_end] + figs + card[idea_end:needs] + w + card[needs:]
+glossary = {}
+def add_gloss(term, defn, where):
+    key = re.sub(r"[^a-z0-9 ]", "", re.sub(r"\$[^$]*\$", "", term).lower()).strip()
+    if key in glossary:
+        if where not in glossary[key][2]: glossary[key][2].append(where)
     else:
-        card = card[:idea_end] + figs + w + card[idea_end:]
-    print(cid, "lead:", lead[8:26], "| needs-first:", "<p><strong>Needs first.</strong>" in s[i:j])
-    s = s[:i] + card + s[j:]
+        glossary[key] = [term, defn, [where]]
 
-# ---- glossary ----
-entries = []
-for cid, c in CARDS.items():
-    tag = cid.replace("card-", "").replace("-", ".")
-    for t, d in c["words"]:
-        if t in ("Constants", "Systems reading"): continue
-        entries.append((t, d, tag))
-entries += OPENER_TERMS
-def sortkey(e): return re.sub(r"[^a-z ]", "", re.sub(r"\$[^$]*\$", "", e[0]).lower()).strip()
-entries.sort(key=sortkey)
+for L in LECTURES:
+    mod = importlib.import_module(f"content_l{L}")
+    head = f'<section class="view" id="pass1-l{L}"><h1>Pass 1 · Lecture {L}</h1>'
+    assert s.count(head) == 1, head
+    s = s.replace(head, head + collect(expand_figs(mod.OPENER)))
+    for cid, c in mod.CARDS.items():
+        i = s.index(f'<article class="card" id="{cid}">')
+        j = s.index("</article>", i)
+        card = s[i:j]
+        lead = "<strong>Idea in plain words.</strong>" if "<strong>Idea in plain words.</strong>" in card else "<strong>Question it answers.</strong>"
+        idea_end = card.index("</p>", card.index(lead)) + 4
+        figs = "".join(figure(n, collect(cap)) for n, cap in c["figs"])
+        w = words_box([(collect(t), collect(d)) for t, d in c["words"]])
+        if "<p><strong>Needs first.</strong>" in card:
+            needs = card.index("<p><strong>Needs first.</strong>")
+            card = card[:idea_end] + figs + card[idea_end:needs] + w + card[needs:]
+        else:
+            card = card[:idea_end] + figs + w + card[idea_end:]
+        s = s[:i] + card + s[j:]
+        tag = cid.replace("card-", "").replace("-", ".")
+        for t, d in c["words"]:
+            if t in ("Constants", "Systems reading"): continue
+            add_gloss(t, d, tag)
+    for t, d, w in mod.OPENER_TERMS:
+        add_gloss(t, d, w)
+
+entries = sorted(glossary.values(), key=lambda e: re.sub(r"[^a-z0-9 ]", "", re.sub(r"\$[^$]*\$", "", e[0]).lower()).strip())
 gl = ('<section class="view" id="glossary"><h1>Glossary</h1>'
-      '<p>Every term defined in the Lecture 2 cards, alphabetically, with the card where it is used. '
-      'Lecture 3–5 terms will be added when those tabs get the same treatment.</p><div class="gloss"><dl>'
-      + "".join(f'<dt>{collect(t)}</dt><dd>{collect(d)} <span class="where">({w})</span></dd>' for t, d, w in entries)
+      f'<p>Every term defined in the “Words you need” boxes of Lectures 2 to 5, alphabetically, with the cards where it is used ({len(entries)} terms).</p><div class="gloss"><dl>'
+      + "".join(f'<dt>{collect(t)}</dt><dd>{collect(d)} <span class="where">({", ".join(w)})</span></dd>' for t, d, w in entries)
       + "</dl></div></section>")
 s = s.replace('<section class="view" id="pass1-l2">', gl + '<section class="view" id="pass1-l2">', 1)
 nav_start = '<a href="#start" data-view="start">Start here</a>'
@@ -109,7 +111,7 @@ js = "/^(start|pass1-l[2345]|pass2|verification|rulebook)$/"
 assert s.count(js) == 1
 s = s.replace(js, "/^(start|glossary|pass1-l[2345]|pass2|verification|rulebook)$/")
 
-# ---- Start tab note ----
+START_NOTE = r"""<p class="note"><strong>Reading without the slides.</strong> Every Pass 1 tab opens with “Before you start”: where the lecture fits in the course, what it does, and what you need to know first. Every card has at least one picture, computed from the models rather than copied from the slides, and a “Words you need” box. All the terms are collected in the Glossary tab. Read a tab top to bottom: opener, then each card's question, idea, picture and words, then its derivation.</p>"""
 h2 = '<h2>How to use it</h2>'
 assert s.count(h2) == 1
 s = s.replace(h2, h2 + START_NOTE)
@@ -117,4 +119,4 @@ s = s.replace(h2, h2 + START_NOTE)
 s = render_all(s)
 assert "\x00" not in s and "{FIG" not in s
 open(OUT, "w").write(s)
-print("ok", len(s), "math", len(math_items))
+print("ok", len(s), "math", len(math_items), "glossary", len(entries))

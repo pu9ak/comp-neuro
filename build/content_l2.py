@@ -87,7 +87,6 @@ words=[
 OPENER_TERMS = [
 (r"Spike time $t_k$", r"The time of the $k$-th spike. In this course, spike times are the neuron's whole output.", "L2 opener"),
 (r"I/O equivalent", r"Two systems are I/O equivalent if every input produces the same spike times in both. Lecture 3 proves it for Hodgkin-Huxley with multiplicative input and the integrate-and-fire neuron.", "L2 opener; L3.5"),
-(r"Integrate-and-fire neuron", r"A one-equation circuit: integrate the input until a threshold is reached, emit a spike, reset. The simple stand-in for Hodgkin-Huxley in Lectures 3 and 4.", "L2 opener; L3.5, L4.2"),
 ]
 
 START_NOTE = r"""<p class="note"><strong>Reading without the slides.</strong> The Lecture 2 tab now stands on its own: it opens with where the lecture fits in the course, and every card has a picture and a “Words you need” box. All terms are collected in the Glossary tab. The Lecture 3–5 tabs still assume you have the slides: open the slide range named in each card's grey line.</p>"""
