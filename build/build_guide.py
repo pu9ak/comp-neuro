@@ -20,14 +20,17 @@ def render_all(text):
     htmls = json.loads(out)
     return re.sub(r"\x00M(\d+)\x00", lambda m: htmls[int(m.group(1))], text)
 
+_seen = {}
 def load_svg(name):
     svg = open(f"{FIGS}/{name}.svg").read()
+    _seen[name] = _seen.get(name, 0) + 1
+    tag = name if _seen[name] == 1 else f"{name}-{_seen[name]}"
     ids = set(re.findall(r'\sid="([^"]+)"', svg))
     for i in sorted(ids, key=len, reverse=True):
-        svg = re.sub(rf'(\sid=")({re.escape(i)})(")', rf'\1{name}-\2\3', svg)
-        svg = svg.replace(f"url(#{i})", f"url(#{name}-{i})").replace(f'href="#{i}"', f'href="#{name}-{i}"')
-    svg = svg.replace("*{stroke-linejoin: round; stroke-linecap: butt}", f"#{name}-root *{{stroke-linejoin: round; stroke-linecap: butt}}")
-    svg = svg.replace("<svg ", f'<svg id="{name}-root" ', 1)
+        svg = re.sub(rf'(\sid=")({re.escape(i)})(")', rf'\1{tag}-\2\3', svg)
+        svg = svg.replace(f"url(#{i})", f"url(#{tag}-{i})").replace(f'href="#{i}"', f'href="#{tag}-{i}"')
+    svg = svg.replace("*{stroke-linejoin: round; stroke-linecap: butt}", f"#{tag}-root *{{stroke-linejoin: round; stroke-linecap: butt}}")
+    svg = svg.replace("<svg ", f'<svg id="{tag}-root" ', 1)
     return svg
 
 def figure(name, caption):
