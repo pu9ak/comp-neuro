@@ -67,3 +67,8 @@ def hh(t, y, I):
             am(V) * (1 - m) - bm(V) * m, ah(V) * (1 - h) - bh(V) * h, an(V) * (1 - n) - bn(V) * n]
 y_rest = [0.0, inf(am, bm, 0), inf(ah, bh, 0), inf(an, bn, 0)]
 
+
+_SUP = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+def sci(x):
+    """3.2e-07 -> '3×10⁻⁷' (one significant digit)."""
+    m_, e_ = f"{x:.0e}".split("e"); return f"{m_}×10{str(int(e_)).translate(_SUP)}"
