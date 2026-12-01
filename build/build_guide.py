@@ -1,11 +1,11 @@
-"""Insert the standalone additions (Lectures 2-5) into guide-1.html. Re-runnable: always starts from the base copy."""
+"""Insert the standalone additions into guide-N.html. Usage: build_guide.py N L1 L2 ... Re-runnable: starts from the base copy."""
 import json, re, subprocess, sys, importlib
 sys.path.insert(0, "/home/claude/tools")
 
-BASE = "/home/claude/work/guide-1.base.html"
-OUT = "/home/claude/site/guide-1.html"
+GUIDE = int(sys.argv[1]); LECTURES = [int(x) for x in sys.argv[2:]]
+BASE = f"/home/claude/work/guide-{GUIDE}.base.html"
+OUT = f"/home/claude/site/guide-{GUIDE}.html"
 FIGS = "/home/claude/work/figs"
-LECTURES = [2, 3, 4, 5]
 s = open(BASE).read()
 
 # ---- math rendering ----
@@ -100,16 +100,18 @@ for L in LECTURES:
 
 entries = sorted(glossary.values(), key=lambda e: re.sub(r"[^a-z0-9 ]", "", re.sub(r"\$[^$]*\$", "", e[0]).lower()).strip())
 gl = ('<section class="view" id="glossary"><h1>Glossary</h1>'
-      f'<p>Every term defined in the “Words you need” boxes of Lectures 2 to 5, alphabetically, with the cards where it is used ({len(entries)} terms).</p><div class="gloss"><dl>'
+      f'<p>Every term defined in the “Words you need” boxes of Lectures {LECTURES[0]} to {LECTURES[-1]}, alphabetically, with the cards where it is used ({len(entries)} terms).{" Terms from earlier lectures are in the earlier guides’ glossaries." if GUIDE > 1 else ""}</p><div class="gloss"><dl>'
       + "".join(f'<dt>{collect(t)}</dt><dd>{collect(d)} <span class="where">({", ".join(w)})</span></dd>' for t, d, w in entries)
       + "</dl></div></section>")
-s = s.replace('<section class="view" id="pass1-l2">', gl + '<section class="view" id="pass1-l2">', 1)
+first = f'<section class="view" id="pass1-l{LECTURES[0]}">'
+assert s.count(first) == 1
+s = s.replace(first, gl + first, 1)
 nav_start = '<a href="#start" data-view="start">Start here</a>'
 assert s.count(nav_start) == 1
 s = s.replace(nav_start, nav_start + '<a href="#glossary" data-view="glossary">Glossary</a>')
-js = "/^(start|pass1-l[2345]|pass2|verification|rulebook)$/"
-assert s.count(js) == 1
-s = s.replace(js, "/^(start|glossary|pass1-l[2345]|pass2|verification|rulebook)$/")
+js = re.findall(r"/\^\(start\|[^/]*\)\$/", s)
+assert len(js) == 1, js
+s = s.replace(js[0], js[0].replace("(start|", "(start|glossary|"))
 
 START_NOTE = r"""<p class="note"><strong>Reading without the slides.</strong> Every Pass 1 tab opens with “Before you start”: where the lecture fits in the course, what it does, and what you need to know first. Every card has at least one picture, computed from the models rather than copied from the slides, and a “Words you need” box. All the terms are collected in the Glossary tab. Read a tab top to bottom: opener, then each card's question, idea, picture and words, then its derivation.</p>"""
 h2 = '<h2>How to use it</h2>'
