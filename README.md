@@ -31,12 +31,14 @@ Every Pass 1 tab of every guide was extended so it can be read without the slide
 Built differently from guides 1–4: they are generated whole, not inserted into a base copy, and the scripts use paths relative to the repo.
 
 - `build/g5_common.py`: trigonometric spaces, integrate-and-fire simulators with feedback, Hodgkin-Huxley; `build/g5_fig.py`: figure helpers.
-- `build/verify_g5.py`: the 32 checks (writes `build/_out/`); `build/figs_g5.py`: the figures.
+- `build/verify_g5.py`: 32 checks; `build/verify_g5_video.py`: 3 checks on a video (x, y, t) receptive field; `build/verify_g5_bsg.py`: 3 checks on receptive fields in front of a Hodgkin-Huxley neuron with conditional iPRCs (about 70 s). All write to `build/_out/`; `build/figs_g5.py`: the figures.
 - `build/content_g5.py`, `build/content_practice.py`: all text; `build/build_g5.py`: assembles `guide-5.html` and `practice.html`, reusing guide 4's head, rulebook tab and script.
 
 ```
 cd build
 python3 verify_g5.py > _out/verify_g5_output.txt
+python3 verify_g5_video.py > _out/verify_g5_video_output.txt
+python3 verify_g5_bsg.py > _out/verify_g5_bsg_output.txt
 python3 figs_g5.py
 NODE_PATH=/path/to/node_modules python3 build_g5.py   # needs katex 0.16.47
 ```

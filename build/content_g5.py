@@ -26,7 +26,7 @@ def disp(tex):
 
 
 # =====================================================================================  START
-START = r"""<h1>Start here</h1><p>This guide covers the Lecture 12 and 13 decks (146 slides) using book chapters 13, 14 and 15 as the source statements, with chapter 12 for the MISO block structure that Lecture 12 reviews. Lecture 12 takes channel identification to receptive fields of several dimensions (space, spectrum, time) and to the spike generator itself (identifying a Hodgkin-Huxley neuron's iPRC). Lecture 13 recasts the identification machine as least squares, adds measurement noise, and solves it with Tikhonov regularization; its second half (slides 27–84) is a course review, mapped at the end of the Lecture 13 tab. Every identification method was simulated and run from spike times alone: 32 checks pass. Two printed formulas are wrong (one on the slides, one on the slides and in the book); both are listed below with the evidence.</p>
+START = r"""<h1>Start here</h1><p>This guide covers the Lecture 12 and 13 decks (146 slides) using book chapters 13, 14 and 15 as the source statements, with chapter 12 for the MISO block structure that Lecture 12 reviews. Lecture 12 takes channel identification to receptive fields of several dimensions (space, spectrum, time) and to the spike generator itself (identifying a Hodgkin-Huxley neuron's iPRC). Lecture 13 recasts the identification machine as least squares, adds measurement noise, and solves it with Tikhonov regularization; its second half (slides 27–84) is a course review, mapped at the end of the Lecture 13 tab. Every identification method was simulated and run from spike times alone: 38 checks pass. Two printed formulas are wrong (one on the slides, one on the slides and in the book); both are listed below with the evidence.</p>
 <p class="note"><strong>For the final.</strong> The final crib sheet covers chapters 6–13. Chapter 14 (iPRC identification, cards L12.6–L12.8) and chapter 15 (noise and Tikhonov, cards L13.2–L13.3) have no formulas on it, so expect them at most as short conceptual questions. The exam-style practice is on the separate <a href="practice.html">practice sheet</a>.</p>
 <h2>How to use it</h2>
 {START_NOTE}
@@ -60,7 +60,7 @@ START = r"""<h1>Start here</h1><p>This guide covers the Lecture 12 and 13 decks 
     ["HH neuron is I/O-equivalent to a reduced PIF neuron for weak inputs; conditional iPRCs for strong ones", "KNOW", "L12.6"],
     ["Spike-time shifts are measurements of $\\mathcal P\\varphi^1$", "PROVE", "L12.6"],
     ["iPRC identification (Theorem 30, eq. 14.6); bandwidth dependence (Remarks 62–64)", "PROVE", "L12.7"],
-    ["Receptive fields in cascade with a biophysical spike generator (Theorem 31)", "KNOW", "L12.8"],
+    ["Receptive fields in cascade with a biophysical spike generator (Theorem 31), with conditional iPRCs", "PROVE", "L12.8"],
     ["CIM as least squares; pseudo-inverse (L13 slides 14–18, Remark 66)", "PROVE", "L13.1"],
     ["Additive Gaussian measurement noise; random thresholds; stochastic conductances", "ASSUMPTION", "L13.2"],
     ["Tikhonov regularization (Theorem 32); Theorems 33–34 for iPRCs and receptive fields", "PROVE / KNOW", "L13.3"],
@@ -87,10 +87,9 @@ START = r"""<h1>Start here</h1><p>This guide covers the Lecture 12 and 13 decks 
 <p><strong>Not covered.</strong> L12 slides 1–12 review Lecture 11 (Lectures 10–11 guide). L13 slides 6–12 review Lecture 12 (this guide). L13 slides 27–84 are the course review, mapped at the end of the Lecture 13 tab. The conditional-iPRC family (L12 slide 58) and the stochastic-conductance examples (book §15.2) are described, not derived.</p>
 <h2>Not verified</h2>
 <ul>
-<li><strong>Three-dimensional stimuli.</strong> Theorems 27 and 29 were simulated with $n = 2$ (one space variable and time); the algebra for $n = 3$ is the same, but a video circuit was not run.</li>
 <li><strong>Unknown lateral and feedback kernels (§13.5)</strong> as extra blocks of $\Phi$: not simulated. Known kernels are (D1–D4).</li>
-<li><strong>Theorem 31</strong> (receptive fields in front of a Hodgkin-Huxley neuron) and Theorems 33–34 (noise with stochastic conductances): not simulated.</li>
-<li><strong>Conditional iPRCs</strong> for strong inputs: not simulated; only weak perturbations on one limit cycle.</li>
+<li><strong>Theorems 33–34</strong> (noise with stochastic conductances): not simulated.</li>
+<li><strong>Conditional iPRCs.</strong> Card L12.8 takes them to be the constant-current iPRCs at each interval's operating point (check S1); the book's own construction for strong inputs (eq. 14.3, slide 48) is not reproduced.</li>
 <li><strong>The choice of $\lambda$.</strong> G4–G5 pick the best $\lambda$ with knowledge of $\mathcal Ph$ (an oracle sweep). The slides give no practical rule; the course's notebooks use $n\lambda$ with $\lambda = 10^{-11}$, not tested here.</li>
 <li><strong>Videos</strong> on L12 slide 40 and L13 slides 12, 75, 81, 83: not viewed.</li>
 </ul>
@@ -220,7 +219,7 @@ CARDS.append(dict(lec=12, cid="L12.3", title="The measurement matrix, and why sp
 """))
 
 CARDS.append(dict(lec=12, cid="L12.4", title="How many trials and spikes: why one long recording is not enough", tag="PROVE",
-    meta="L12 slides 30, 33, 35, 39–42 · book Theorems 26–29, Remarks 57, 59, 61, §13.6 · checks B3–B5, C1–C2",
+    meta="L12 slides 30, 33, 35, 39–42 · book Theorems 26–29, Remarks 57, 59, 61, §13.6 · checks B3–B5, C1–C2, V1–V3",
     question="How many stimuli and spikes identify an $n$-dimensional receptive field, and why can't a neuron that fires fast enough identify it from one stimulus?",
     idea="In one trial the receptive field's output is a temporal trigonometric polynomial with only $2L_n+1$ coefficients. However fast the neuron fires, it measures those coefficients and nothing else, so one trial is worth at most $2L_n+1$ measurements. The remaining dimensions have to come from different stimuli. A still image is the extreme case: its output is constant, worth one measurement.",
     figs=[("g5-rank", "Rank of $\\Phi$ in the simulated circuit ($L_1 = 2$ in space, $L_2 = 3$ in time; 35 unknowns). a: each trial (30 or more spikes) adds exactly $2L_2 + 1 = 7$ to the rank, so five trials are needed. b: within one trial the rank stops at 7, however many measurements are used."),
@@ -241,7 +240,9 @@ CARDS.append(dict(lec=12, cid="L12.4", title="How many trials and spikes: why on
     ("With $\\nu$ spikes per trial, $N(\\nu - 1) \\ge \\prod_{i=1}^n(2L_i+1)$", "counting"),
     ("Still image: $v^i$ is constant, only $l_n = 0$ survives, so one measurement per image", "Remark 61"),
 ]) + r"""<p><strong>Duality (book §13.6).</strong> To decode an $n$-dimensional stimulus, a population needs $N \ge \prod_{i&lt;n}(2L_i+1)$ neurons, each giving at least $2L_n+1$ measurements. This is a sufficient condition for video decoding; earlier chapters gave only the necessary one (enough spikes in total).</p>
-<p><strong>Check.</strong> B3: four trials (one short), many spikes: rank 28 of 35, error 0.47. B4: one trial, 31 measurements, rank 7. B5: $\nu = 4$: the product bound gives 12 trials and identifies; the printed sum gives 4 trials and rank 12. C1–C2: 25 images identify, 24 give rank 24 although they produce 120 intervals.</p>
+<p><strong>A full video receptive field</strong> (after the course's chapter 13 notebook). With $x$, $y$ and $t$ the count is the same: $L_1 = L_2 = 2$ and $L_3 = 3$ give $5\times5\times7 = 175$ unknowns, one video gives rank $2L_3 + 1 = 7$, and $(2L_1+1)(2L_2+1) = 25$ videos are needed.</p>
+{FIG:g5-video|A receptive field over $x$, $y$ and $t$ (a Gabor that drifts and rotates), shown as slices at 10, 30 and 50 ms. Top: its projection. Middle: identified from 25 videos (checks V1–V2, error $2\times10^{-4}$). Bottom: the same data decoded without the sign reversal, $u_{l_1,l_2,l_3}$ in place of $u_{-l_1,-l_2,l_3}$: the field comes out mirrored (check V3, error 114%).}
+<p><strong>Check.</strong> B3: four trials (one short), many spikes: rank 28 of 35, error 0.47. B4: one trial, 31 measurements, rank 7. B5: $\nu = 4$: the product bound gives 12 trials and identifies; the printed sum gives 4 trials and rank 12. C1–C2: 25 images identify, 24 give rank 24 although they produce 120 intervals. V1–V3 (video): 25 videos identify all 175 coefficients to $2\times10^{-4}$; 24 give rank 168 (error 20%); one video gives rank 7; without the sign reversal the field comes out mirrored (error 114%).</p>
 <p><strong>If an assumption is dropped.</strong> If two trials share a spatial pattern at some temporal frequency, the per-frequency system of step 3 loses an equation and the rank stays short, however many spikes are recorded.</p>
 """))
 
@@ -323,18 +324,29 @@ CARDS.append(dict(lec=12, cid="L12.7", title="Identifying the iPRC, and what the
 <p><strong>If an assumption is dropped.</strong> Strong waveforms break the PIF model (the advance is no longer linear in $u$). Waveforms on consecutive spikes interact (Remark 63). The printed eq. 14.6 gives the wrong answer (E4).</p>
 """))
 
-CARDS.append(dict(lec=12, cid="L12.8", title="Receptive fields in front of a biophysical spike generator", tag="KNOW",
-    meta="L12 slides 59–61 · book §14.3, Theorem 31, Remark 65, Example 27 · not simulated",
+CARDS.append(dict(lec=12, cid="L12.8", title="Receptive fields in front of a biophysical spike generator", tag="PROVE",
+    meta="L12 slides 59–61 · book §14.3, Theorem 31, Remark 65, Example 27 · the course's chapter 14 notebook, section 9 · checks S1–S3",
     question="Once a neuron's iPRCs are known, how are the dendritic receptive fields that process its spiking inputs identified?",
-    idea="Exactly as the MISO machine with spike-train inputs of guide 4, except that the IAF's flat weight over each interval is replaced by the neuron's iPRC. Spikes are replaced by reproducing kernels, each receptive field contributes a block of $2L+1$ unknowns, and the entries of $\\Phi$ integrate the basis functions against the conditional iPRC.",
-    figs=[("g5-circuit-bsg", "Spike trains from $M$ presynaptic cells pass through temporal receptive fields; their summed current drives a Hodgkin-Huxley spike generator. First identify the spike generator (cards L12.6–L12.7), then the receptive fields.")],
+    idea="Exactly as the MISO machine with spike-train inputs of guide 4, except that the IAF's flat weight over each interval becomes the neuron's iPRC. Because the input current wanders, each interval needs the iPRC of the limit cycle the neuron is on at the time. Read it off the interval's length, as guide 2's card L6.5 does. With one iPRC for every interval the error stays near 23%; with an iPRC per interval it falls to 3%.",
+    figs=[("g5-circuit-bsg", "Spike trains from $M$ presynaptic cells pass through temporal receptive fields; their summed current drives a Hodgkin-Huxley spike generator. First identify the spike generator (cards L12.6–L12.7), then the receptive fields."),
+          ("g5-bsg", "Simulation (checks S1–S3). Two Poisson spike trains (40 per second) pass through two smooth receptive fields (memory 80 ms) and ride on a bias $I_b = 10$ µA/cm², so the current stays between 7.1 and 10.7. The Hodgkin-Huxley neuron (book constants, rest at 0 mV) fires 22–23 times per 340 ms trial. Space: $L = 12$, $T = 240$ ms (50 Hz), 50 unknowns. iPRCs by Winfree's method at 27 currents from 7 to 13.5 µA/cm². a, b: from 20 trials, conditional iPRCs recover both projections (dashed, 3% error); one iPRC at the bias (orange) misses the troughs (23%). c: error against the number of trials; reading only the interval lengths (rate) stays near 85%.")],
     words=[("Presynaptic spike trains $s^m$", "Inputs $\\sum_k\\delta(t - s^m_k)$ from $M$ cells, recorded extracellularly."),
            ("$\\mathcal Ps^m$", "The spike train with each spike replaced by the reproducing kernel: $\\mathbb 1_{[0,T]}s^m * K(\\cdot, 0)$, with coefficients $s^m_l$."),
-           ("Biophysical spike generator (BSG)", "A conductance-based model (Hodgkin-Huxley, Morris-Lecar, ...) that turns current into spikes.")],
-    body=r"""<p><strong>Needs first.</strong> Cards L12.6–L12.7; guide 4 card L11.6.</p>
+           ("Biophysical spike generator (BSG)", "A conductance-based model (Hodgkin-Huxley, Morris-Lecar, ...) that turns current into spikes."),
+           ("Conditional iPRC $\\varphi^1_k$", "The iPRC of the limit cycle whose period equals the interval $t_{k+1} - t_k$; one per interval, taken from a family computed once.")],
+    body=r"""<p><strong>Needs first.</strong> Cards L12.6–L12.7; guide 4 card L11.6 (spike-train inputs); guide 2 card L6.5 (conditional iPRCs).</p>
 <p><strong>Statement (Theorem 31).</strong> With the conditional iPRCs known, $T \ge S$ and $L$, $\Omega$ large enough, $(\mathcal Ph^m)(t) = \sum_lh^m_le_l(t)$ with $h = \Phi^+q$, $h = [h^1_{-L},\dots,h^1_L,\dots,h^M_{-L},\dots,h^M_L]^T$, provided $r(\Phi) = M(2L+1)$. The $i$-th row block is $[\Phi^{1i},\dots,\Phi^{Mi}]$ with</p>
-""" + disp(r"[\Phi^{mi}]_{kl} = \sqrt T\,s^{mi}_l\int_{t^i_k}^{t^i_{k+1}}\varphi^1_k(t - t^i_k)\,e_l(t)\,dt,\qquad s^{mi}_l = \langle\mathcal Ps^{mi}, e_l\rangle.") + r"""<p>The neuron must fire at least $M(2L+1) + N$ spikes in total (Remark 65); a longer recording $NT$ supplies them.</p>
-<p><strong>Why KNOW here.</strong> Not on the final crib sheet and not simulated in this guide. The book's example identifies two receptive fields in front of a Hodgkin-Huxley neuron to −27 dB.</p>
+""" + disp(r"[\Phi^{mi}]_{kl} = \sqrt T\,s^{mi}_l\int_{t^i_k}^{t^i_{k+1}}\varphi^1_k(t - t^i_k)\,e_l(t)\,dt,\qquad s^{mi}_l = \langle\mathcal Ps^{mi}, e_l\rangle,\qquad q^i_k = (\hat I_k - I_b)\int_0^{t^i_{k+1}-t^i_k}\varphi^1_k(t)\,dt,") + r"""<p>where $\varphi^1_k$ is the iPRC at $\hat I_k = T^{-1}(t^i_{k+1} - t^i_k)$. The book writes the right side as $\delta_k - (t_{k+1} - t_k)$ with $\delta_k$ the conditional PIF's threshold (eq. 14.3). Choosing the operating point so that $\delta_k$ equals the interval moves that information into the offset $\hat I_k - I_b$: the form used here and in guide 2. The neuron must fire at least $M(2L+1) + N$ spikes in total (Remark 65).</p>
+""" + deriv([
+    ("On $[t_k, t_{k+1}]$: $\\int\\varphi^1_k(t - t_k)\\,[I(t) - \\hat I_k]\\,dt = T(\\hat I_k) - (t_{k+1} - t_k)$", "KNOW: conditional PIF, first order (eq. 14.3; card L12.6)"),
+    ("Choose $\\hat I_k = T^{-1}(t_{k+1} - t_k)$, so the right side is 0", "the period curve $T(I)$ is decreasing, so invertible (guide 1, card L4.6)"),
+    ("$I(t) = I_b + \\sum_m(s^m * h^m)(t) \\approx I_b + \\sum_m(\\mathcal Ps^m * \\mathcal Ph^m)(t)$ for $t \\ge S$ in the window", "Theorem 25: spikes replaced by the reproducing kernel (guide 4, card L11.6)"),
+    ("$(\\mathcal Ps^m * \\mathcal Ph^m)(t) = \\sqrt T\\sum_lh^m_ls^m_le_l(t)$", "convolution multiplies coefficients (guide 4, card L11.2)"),
+    ("$\\sum_m\\sum_lh^m_l\\big[\\sqrt Ts^m_l\\int\\varphi^1_k(t - t_k)e_l(t)\\,dt\\big] = (\\hat I_k - I_b)\\int_0^{t_{k+1}-t_k}\\varphi^1_k$", "steps 1–4; linearity"),
+    ("Stack over intervals and trials; $h = \\Phi^+q$ when $r(\\Phi) = M(2L+1)$", "card L13.1"),
+]) + r"""<p>The course's chapter 14 notebook does the same with a bank of iPRCs indexed by period.</p>
+<p><strong>Check.</strong> S1: 20 trials, 197 measurements for 50 unknowns, intervals after the 80 ms memory: both projections recovered to 3% (2.5% and 3.7%); from 8 trials on the error is already 3%. The book's Example 27 reports about −27 dB (4.5%). S3: one trial gives 10 measurements, rank 10 of 50.</p>
+<p><strong>If an assumption is dropped.</strong> One iPRC, at the bias, for every interval: 23% (S2). The interval lengths alone, with no iPRC weighting: 85%. A current outside the iPRC family's range would force clamped iPRCs; the inputs here were scaled so the current stays inside it. Intervals inside the filters' memory are not usable (guide 4, card L11.6).</p>
 <p><strong>Compare.</strong> Guide 4 card L11.6 has the same formula with $\varphi^1_k \equiv 1$ (ideal IAF).</p>
 """))
 
@@ -446,9 +458,11 @@ PASS2 = [
                   r"<strong>(b)</strong> What is actually identified, and how does it depend on bandwidth? What is wrong with eq. 14.6 as printed?"],
          answers=[r"<strong>(a)</strong> $\overline{\phi_{lk}} = \int_{t_k}^{t_{k+1}}ue_l = \frac1{\sqrt T}\sum_mu_m\int e_{l+m}$; $\int e_p = L(e_p(t_{k+1})-e_p(t_k))/(jp\Omega)$, $\int e_0 = (t_{k+1}-t_k)/\sqrt T$. $\psi = \Phi^+q$, $q = \delta - (t_{k+1}-t_k)$, $n \ge 2L+N+1$.",
                   r"<strong>(b)</strong> $\mathcal P\varphi^1$: the iPRC through the bandwidth of the injected current (electrode). The error against $\varphi^1$ falls with bandwidth and then levels off. The printed $m = -l$ term lacks $1/\sqrt T$ (E4: 63% error)."]),
-    dict(lec=12, cid="L12.8", tag="KNOW",
-         prompts=[r"How are receptive fields fed by spike trains identified in front of a Hodgkin-Huxley neuron? Give the entries of $\Phi$ and the spike count."],
-         answers=[r"Identify the iPRCs first. Replace spikes by reproducing kernels; $[\Phi^{mi}]_{kl} = \sqrt Ts^{mi}_l\int_{t_k}^{t_{k+1}}\varphi^1_k(t-t_k)e_l(t)dt$, row block $[\Phi^{1i},\dots,\Phi^{Mi}]$, $h$ ordered by filter; $r = M(2L+1)$, at least $M(2L+1)+N$ spikes."]),
+    dict(lec=12, cid="L12.8", tag="PROVE",
+         prompts=[r"<strong>(a)</strong> Derive the rows of $\Phi$ and the numbers $q_k$ for receptive fields fed by spike trains in front of a Hodgkin-Huxley neuron, using conditional iPRCs.",
+                  r"<strong>(b)</strong> What goes wrong with one iPRC for every interval, or with the interval lengths alone? Which intervals may be used?"],
+         answers=[r"<strong>(a)</strong> Conditional PIF on each interval: $\int\varphi^1_k(t - t_k)[I - \hat I_k] = T(\hat I_k) - \Delta_k$; pick $\hat I_k = T^{-1}(\Delta_k)$ so the right side is 0. Spikes → reproducing kernel: $I - I_b \approx \sqrt T\sum_m\sum_lh^m_ls^m_le_l$. Rows $\sqrt Ts^{mi}_l\int\varphi^1_k(t - t_k)e_l$, $q_k = (\hat I_k - I_b)\int_0^{\Delta_k}\varphi^1_k$; stack; $h = \Phi^+q$; $r = M(2L+1)$, at least $M(2L+1) + N$ spikes.",
+                  r"<strong>(b)</strong> The input moves the neuron between limit cycles, so one iPRC is wrong on most intervals (23% error in simulation, 3% with conditional iPRCs); interval lengths alone carry only the mean current (85%). Only intervals after the filters' memory $S$."]),
     dict(lec=13, cid="L13.1", tag="PROVE",
          prompts=[r"<strong>(a)</strong> Show that the CIM solves a least-squares problem and derive $h = \Phi^+q$ from it.",
                   r"<strong>(b)</strong> What does $\Phi^+q$ return when $\Phi$ is rank deficient?"],
@@ -467,15 +481,17 @@ PASS2 = [
 PASS2_HEAD = {12: "Lecture 12: multidimensional receptive fields and spike generators", 13: "Lecture 13: least squares, noise and Tikhonov"}
 
 # =====================================================================================  VERIFICATION TEXT
-VERIF_INTRO = r"""<p>Every circuit is simulated directly: integrate-and-fire neurons on a time grid (step 20 or 40 µs, trapezoid rule, interpolated threshold crossings), the Hodgkin-Huxley neuron by RK4 (step 0.01 ms). Receptive-field outputs are computed by direct numerical convolution of the kernel with the stimulus, not by the formula being tested. Identification uses only the stimuli, the known parameters and the spike times; the hidden kernel is used only to score the result. Errors are relative ($\|\hat h - h\|/\|h\|$), on the coefficients unless stated. 32 checks pass.</p>
+VERIF_INTRO = r"""<p>Every circuit is simulated directly: integrate-and-fire neurons on a time grid (step 20–100 µs, trapezoid rule, interpolated threshold crossings), the Hodgkin-Huxley neuron by RK4 (step 0.01 ms). For card L12.8 the iPRC family is computed by Winfree's method: a 0.05 mV kick every 0.1 ms of phase, the spike advance divided by the kick, at 27 currents. Receptive-field outputs are computed by direct numerical convolution of the kernel with the stimulus, not by the formula being tested. Identification uses only the stimuli, the known parameters and the spike times; the hidden kernel is used only to score the result. Errors are relative ($\|\hat h - h\|/\|h\|$), on the coefficients unless stated. 38 checks pass: 32 in <code>verify_g5.py</code>, 3 in <code>verify_g5_video.py</code>, 3 in <code>verify_g5_bsg.py</code>.</p>
 <h2>Condition satisfied, condition violated</h2>
 """ + table(["Result", "Holds when", "With the condition", "Without it"], [
     ["Spatiotemporal CIM (L12.3)", "sign reversal, $N \\ge 2L_1+1$", "5 trials: error $5\\times10^{-6}$", "no reversal: 0.99; 4 trials: rank 28/35"],
     ["Rank per trial (L12.4)", "—", "one trial, 31 measurements: rank 7 = $2L_2+1$", "—"],
     ["Few spikes per trial (L12.4)", "$N \\ge \\lceil\\prod/(\\nu-1)\\rceil$", "12 trials: error $5\\times10^{-4}$", "slide 35's sum, 4 trials: rank 12/35"],
     ["Spatial CIM (L12.4)", "$N \\ge (2L_1+1)(2L_2+1)$", "25 images: error $7\\times10^{-13}$", "24 images: rank 24"],
+    ["Video CIM, 3-D (L12.4)", "$N \\ge (2L_1+1)(2L_2+1)$, sign reversal", "25 videos: $2\\times10^{-4}$", "24 videos: rank 168; no reversal: 114%"],
     ["MISO + ON-OFF + feedback (L12.5)", "feedback in $q$; $N \\ge M(2L_1+1)$", "10 trials: error $2\\times10^{-4}$", "no feedback: 2.05; 9 trials: rank 63/70"],
     ["iPRC (L12.7)", "corrected eq. 14.6", "error 5.4%", "printed eq. 14.6: 63%"],
+    ["Fields in front of HH (L12.8)", "conditional iPRCs", "3%", "one iPRC: 23%; rate only: 85%"],
     ["Noisy CIM (L13.2–13.3)", "no noise", "error $1.5\\times10^{-7}$", "noise: −10.1 dB; Tikhonov −10.8 (2 stimuli), −1.7 → −5.6 dB (1 stimulus)"],
-]) + r"""<p>To rerun: <code>python3 verify_g5.py</code> (NumPy, SciPy, SymPy; about a minute), then <code>python3 figs_g5.py</code> for the pictures. Both use <code>g5_common.py</code>.</p>
+]) + r"""<p>To rerun: <code>python3 verify_g5.py</code> (NumPy, SciPy, SymPy; about a minute), <code>python3 verify_g5_video.py</code> (15 s) and <code>python3 verify_g5_bsg.py</code> (70 s), then <code>python3 figs_g5.py</code> for the pictures. All use <code>g5_common.py</code>.</p>
 """

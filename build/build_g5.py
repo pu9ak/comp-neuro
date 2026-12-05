@@ -1,7 +1,7 @@
 """Build guide-5.html and practice.html.
 
 Usage:  NODE_PATH=/path/to/node_modules python3 build_g5.py
-(needs katex 0.16.47 under NODE_PATH; run verify_g5.py and figs_g5.py first).
+(needs katex 0.16.47 under NODE_PATH; run verify_g5.py, verify_g5_video.py, verify_g5_bsg.py and figs_g5.py first).
 Reuses guide-4.html's head (fonts, KaTeX CSS, page CSS), rulebook tab and script.
 """
 import html, json, os, re, subprocess
@@ -105,7 +105,7 @@ def card_html(c):
     return (f'<article class="card" id="card-{c["cid"].replace(".", "-")}"><header><span class="cid">{c["cid"]}</span><h3>{c["title"]}</h3>'
             f'<span class="chip {c["tag"].split()[0]}">{c["tag"]}</span><p class="meta">{c["meta"]}</p></header>'
             f'<p><strong>Question it answers.</strong> {c["question"]}</p>\n<p><strong>Idea in plain words.</strong> {c["idea"]}</p>'
-            + figs + words_box(c["words"]) + "\n" + c["body"] + "</article>\n")
+            + figs + words_box(c["words"]) + "\n" + expand_figs(c["body"]) + "</article>\n")
 
 
 sections = []
@@ -140,8 +140,8 @@ for L in C.LECTURES:
                + "".join(f"<p>{p}</p>\n" for p in e["prompts"]) + '</div><details><summary>Show answer</summary>'
                + "".join(f"<p>{a}</p>\n" for a in e["answers"]) + f'<p class="meta">Full version: Pass 1, card {e["cid"]}.</p></details></article>\n')
 sections.append(p2 + "</section>\n")
-out_txt = html.escape(open(os.path.join(HERE, "_out", "verify_g5_output.txt")).read())
-code = "".join(f"<h2>Code: {f}</h2><pre>{html.escape(open(os.path.join(HERE, f)).read())}</pre>" for f in ("verify_g5.py", "g5_common.py"))
+out_txt = html.escape("\n".join(open(os.path.join(HERE, "_out", f)).read().rstrip() + "\n" for f in ("verify_g5_output.txt", "verify_g5_video_output.txt", "verify_g5_bsg_output.txt")))
+code = "".join(f"<h2>Code: {f}</h2><pre>{html.escape(open(os.path.join(HERE, f)).read())}</pre>" for f in ("verify_g5.py", "verify_g5_video.py", "verify_g5_bsg.py", "g5_common.py"))
 sections.append('<section class="view" id="verification"><h1>Verification</h1>' + C.VERIF_INTRO + f"<h2>Output</h2><pre>{out_txt}</pre>" + code + "</section>\n")
 sections.append(RULEBOOK)
 

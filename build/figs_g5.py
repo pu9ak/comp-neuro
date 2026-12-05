@@ -284,6 +284,40 @@ def f_tikhonov():
     save(fig, "g5-tikhonov", "Mean identification error against the regularization weight for one and two stimuli, and one noisy estimate by least squares and by Tikhonov regularization compared with the projection.")
 
 
+def f_video():
+    V = pickle.load(open(os.path.join(HERE, "_out", "g5_video.pkl"), "rb"))
+    sxv, stv = Trig(2, TAU * 2.0), Trig(3, TAU * 20.0)
+    xv = np.linspace(0, 1, 41); Exv = sxv.E(xv)
+    field = lambda h, tms: np.real(np.einsum("abc,xa,yb,c->xy", h.reshape(5, 5, 7), Exv, Exv, stv.E([tms / 1e3])[0]))
+    fig, ax = plt.subplots(3, 3, figsize=(8.4, 7.6), sharex=True, sharey=True)
+    Xm, Ym = np.meshgrid(xv, xv, indexing="ij")
+    for j, tms in enumerate((10, 30, 50)):
+        for i, (h, lab) in enumerate(((V["htrue"], "projection Ph"), (V["hN"], "identified, 25 videos"), (V["hbad"], "sign reversal dropped"))):
+            contour_rf(ax[i, j], Xm, Ym, field(h, tms)); ax[i, j].set_aspect("equal")
+            if i == 0: ax[i, j].set_title(f"t = {tms} ms")
+            if j == 0: ax[i, j].set_ylabel(lab, fontsize=9)
+    save(fig, "g5-video", "Slices at three times of a drifting, rotating receptive field's projection, the projection identified from 25 videos, and the mirrored result obtained without the sign reversal.")
+
+
+def f_bsg():
+    Dd = pickle.load(open(os.path.join(HERE, "_out", "g5_bsg.pkl"), "rb"))
+    res = Dd["res"]; L, T, OM = Dd["L"], Dd["T"], Dd["OM"]
+    tt = np.linspace(-10, 120, 600)
+    Et = np.exp(1j * np.multiply.outer(np.mod(tt, T), np.arange(-L, L + 1)) * OM / L) / np.sqrt(T)
+    n = 2 * L + 1
+    fig, ax = plt.subplots(1, 3, figsize=(12, 3.0), gridspec_kw=dict(width_ratios=[1, 1, 1.1]))
+    for k in range(2):
+        ax[k].plot(tt, np.real(Et @ Dd["truth"][k*n:(k+1)*n]), color=INK, lw=2.4, label="Ph (truth)")
+        ax[k].plot(tt, np.real(Et @ res["conditional_h"][k*n:(k+1)*n]), color=S1, lw=1.3, ls="--", label="conditional iPRCs")
+        ax[k].plot(tt, np.real(Et @ res["fixed_h"][k*n:(k+1)*n]), color=S2, lw=1.2, label="one iPRC")
+        ax[k].set_xlabel("time (ms)"); ax[k].set_title(f"{'ab'[k]}  receptive field {k+1}")
+    ax[0].legend(fontsize=8.5)
+    for mode, col, lab in (("conditional", S1, "conditional iPRCs"), ("fixed", S2, "one iPRC"), ("rate only", MUTED, "rate only")):
+        N, m_, e_, _ = zip(*res[mode]); ax[2].semilogy(N, e_, "o-", color=col, label=lab)
+    ax[2].set_xlabel("trials N"); ax[2].set_ylabel("relative error"); ax[2].set_title("c  error against trials"); ax[2].legend(fontsize=8.5)
+    save(fig, "g5-bsg", "Two receptive fields identified through a Hodgkin-Huxley neuron with conditional iPRCs and with a single iPRC, and the error of three decoders against the number of trials.")
+
+
 if __name__ == "__main__":
     d_md(); d_onoff(); d_mock(); d_bsg(); d_ls()
-    f_space(); f_vt(); f_rf(); f_rank(); f_onoff(); f_spatial(); f_iprc(); f_iprc_id(); f_noise(); f_tikhonov()
+    f_space(); f_vt(); f_rf(); f_rank(); f_onoff(); f_spatial(); f_iprc(); f_iprc_id(); f_noise(); f_tikhonov(); f_video(); f_bsg()
