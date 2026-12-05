@@ -54,4 +54,12 @@ python3 figs_additions.py
 NODE_PATH=/path/to/node_modules python3 additions_g12.py          # starts from git HEAD's guide-1/2.html
 ```
 
-`additions_g12.py` starts from the committed guides, so run it once after a commit that does not yet contain the additions, or re-run it on a checkout of the previous commit. `htmltools.py` holds the shared KaTeX and figure helpers.
+Guide 4 gets the same treatment from the chapter 11 and 12 notebooks (error curves in card L10.6, the van der Pol example in L11.4, spike-train inputs in L11.6):
+
+```
+python3 verify_additions_g4.py > _out/verify_additions_g4_output.txt   # 9 checks, under a minute
+python3 figs_additions_g4.py
+NODE_PATH=/path/to/node_modules python3 additions_g4.py
+```
+
+`additions_g12.py` and `additions_g4.py` start from the committed guides, so run it once after a commit that does not yet contain the additions, or re-run it on a checkout of the previous commit. `htmltools.py` holds the shared KaTeX and figure helpers.
