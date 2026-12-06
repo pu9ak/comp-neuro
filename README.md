@@ -65,3 +65,13 @@ NODE_PATH=/path/to/node_modules python3 additions_g4.py
 ```
 
 `additions_g12.py` and `additions_g4.py` start from the committed guides, so run it once after a commit that does not yet contain the additions, or re-run it on a checkout of the previous commit. `htmltools.py` holds the shared KaTeX and figure helpers.
+
+## Revise marks
+
+Every Pass 1 card has a "☆ Revise" button. A marked card is highlighted and listed at the top of its lecture tab, on the guide's Start tab, with a count in the side navigation, and across all guides on `index.html`; each entry links to its card. Marks are kept in the browser's localStorage (key `w4020-revise`), so they persist on one browser and device, not across devices.
+
+`build/revise_marks.py` injects the feature into every `guide-*.html` and `index.html`. It is re-runnable and does not depend on how a guide was built, so run it again after any script that regenerates a guide:
+
+```
+cd build && python3 revise_marks.py
+```
