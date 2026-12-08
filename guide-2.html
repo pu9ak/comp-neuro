@@ -33031,7 +33031,7 @@ print(f&quot;\nADDITIONS: {sum(results)}/{len(results)} checks passed&quot;)
 
   // ---------------- guide page ----------------
   var G = +gm[1];
-  var cards = [].slice.call(document.querySelectorAll('section.view[id^="pass1"] article.card'));
+  var cards = [].slice.call(document.querySelectorAll('section.view[id^="pass1"] article.card, section.view[id^="final"] article.card'));
   var info = {};
   cards.forEach(function (card) {
     var view = card.closest('section.view').id;
@@ -33050,6 +33050,19 @@ print(f&quot;\nADDITIONS: {sum(results)}/{len(results)} checks passed&quot;)
     header.insertBefore(btn, meta || null);
     info[card.id].btn = btn;
   });
+
+  // cards built with data-revise-default start marked, once per browser; unmarking them sticks
+  (function () {
+    var SK = 'w4020-revise-seeded', seen;
+    try { seen = JSON.parse(localStorage.getItem(SK) || '{}') || {}; } catch (e) { seen = {}; }
+    var m = load(), ch = false;
+    cards.forEach(function (card) {
+      if (!card.hasAttribute('data-revise-default') || seen[card.id]) return;
+      seen[card.id] = 1; ch = true;
+      if (!m[card.id]) { var i = info[card.id]; m[card.id] = { g: G, v: i.v, c: i.c, h: i.h, t: Date.now() }; }
+    });
+    if (ch) { save(m); try { localStorage.setItem(SK, JSON.stringify(seen)); } catch (e) {} }
+  })();
 
   // keep stored titles current for this guide's cards
   (function () { var m = load(), ch = false; Object.keys(m).forEach(function (id) { var i = info[id]; if (m[id].g === G && i && (m[id].h !== i.h || m[id].c !== i.c || m[id].v !== i.v)) { m[id].h = i.h; m[id].c = i.c; m[id].v = i.v; ch = true; } }); if (ch) save(m); })();
@@ -33082,13 +33095,13 @@ print(f&quot;\nADDITIONS: {sum(results)}/{len(results)} checks passed&quot;)
 
   // panels: one per Pass 1 tab, one on Start
   var tabPanels = {};
-  [].forEach.call(document.querySelectorAll('section.view[id^="pass1"]'), function (sec) {
+  [].forEach.call(document.querySelectorAll('section.view[id^="pass1"], section.view[id^="final"]'), function (sec) {
     var p = el('div', 'rv-panel'); var h1 = sec.querySelector('h1');
     sec.insertBefore(p, h1 ? h1.nextSibling : sec.firstChild); tabPanels[sec.id] = p;
   });
   var start = document.getElementById('start'), startPanel = null;
   if (start) { startPanel = el('div', 'rv-panel'); var sh1 = start.querySelector('h1'); start.insertBefore(startPanel, sh1 ? sh1.nextSibling : start.firstChild); }
-  var navLinks = [].slice.call(document.querySelectorAll('nav a[data-view^="pass1"]'));
+  var navLinks = [].slice.call(document.querySelectorAll('nav a[data-view^="pass1"], nav a[data-view^="final"]'));
   var clearArmed = false;
 
   function paint() {

@@ -75,3 +75,13 @@ Every Pass 1 card has a "☆ Revise" button. A marked card is highlighted and li
 ```
 cd build && python3 revise_marks.py
 ```
+
+## Final pass tabs
+
+Guide 1 has a "Final pass · Lecture 4" tab (cards F4.1 to F4.6): Lecture 4 retold as one storyline with short derivations, for re-reading after Pass 1. Its cards carry `data-revise-default`, so they start marked to revise the first time a browser opens the guide; unmarking sticks. `revise_marks.py` treats `final-*` tabs like Pass 1 tabs.
+
+```
+cd build
+NODE_PATH=/path/to/node_modules python3 final_pass_l4.py   # re-runnable
+python3 revise_marks.py
+```
